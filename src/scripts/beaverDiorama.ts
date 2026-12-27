@@ -164,7 +164,7 @@ export function initBeaverDiorama(root: HTMLElement) {
 		renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
 	} catch {
 		canvasWrap.innerHTML =
-			'<p style="font-family:var(--font-mono);font-size:0.85rem;color:var(--gray-11);text-align:center;padding:3rem 1rem;">WebGL unavailable — the beaver is taking a coffee break.</p>';
+			'<p style="font-family:var(--font-mono);font-size:0.85rem;color:var(--gray-11);text-align:center;padding:3rem 1rem;">WebGL unavailable - the beaver is taking a coffee break.</p>';
 		return;
 	}
 
@@ -938,7 +938,7 @@ export function initBeaverDiorama(root: HTMLElement) {
 			}
 			spawnBurst(gridX(t.col), PIPE_Y + 0.35, gridZ(t.row), pal.woodLog, 10);
 			sfx.bonk();
-			setStatus('Log cleared — twist the pipe.', 2.2);
+			setStatus('Log cleared - twist the pipe.', 2.2);
 			updateFlowVisuals(true);
 			return;
 		}
