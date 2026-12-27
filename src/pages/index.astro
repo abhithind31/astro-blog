@@ -1,58 +1,115 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
+import BeaverPipelineGame from '../components/BeaverPipelineGame.astro';
+import DotLeaderList from '../components/DotLeaderList.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
 ---
 
 <!doctype html>
 <html lang="en">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<style>
+			.home {
+				width: 100%;
+			}
+
+			.intro {
+				padding-block: var(--space-2xl) var(--space-l);
+				user-select: none;
+			}
+
+			.intro h1 {
+				font-size: var(--step-4);
+				letter-spacing: var(--letter-spacing-condensed);
+				line-height: var(--line-height-tight);
+				font-weight: var(--font-weight-medium);
+				text-wrap: balance;
+				margin: 0 auto;
+				max-inline-size: 20ch;
+			}
+
+			@media (width > 630px) {
+				.intro h1 {
+					text-align: center;
+				}
+			}
+
+			.intro a {
+				text-decoration: underline;
+				text-decoration-color: var(--gray-a6);
+				text-underline-offset: max(0.08em, 2.5px);
+				text-decoration-skip-ink: none;
+				color: inherit;
+				transition:
+					text-decoration-color 0.2s ease-in-out,
+					font-weight 0.2s ease-in-out;
+			}
+
+			@media (hover: hover) and (pointer: fine) {
+				.intro a:hover {
+					color: var(--gray-12);
+					text-decoration-color: var(--gray-a10);
+					font-weight: var(--font-weight-extrabold);
+				}
+			}
+
+			.game-wrap {
+				padding-block: var(--space-l) var(--space-3xl);
+				display: flex;
+				justify-content: center;
+			}
+
+			.writing {
+				padding-block-end: var(--space-3xl);
+			}
+
+			.writing h2 {
+				font-size: var(--step-2);
+				margin-block-end: var(--space-l);
+			}
+		</style>
 	</head>
 	<body>
 		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to
-				build a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your{' '}
-				<code>astro.config.mjs</code> file. You can customize your setup with{' '}
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like
-				Tailwind, React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>
-					Edit this page in <code>src/pages/index.astro</code>
-				</li>
-				<li>
-					Edit the site header items in <code>src/components/Header.astro</code>
-				</li>
-				<li>
-					Add your name to the footer in <code>src/components/Footer.astro</code>
-				</li>
-				<li>
-					Check out the included blog posts in <code>src/content/blog/</code>
-				</li>
-				<li>
-					Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code>
-				</li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to{' '}
-				<a href="https://docs.astro.build/">read the docs</a> or{' '}
-				<a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out{' '}
-				<a href="https://github.com/Charca/astro-blog-template">astro-blog-template</a> by{' '}
-				<a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
+		<main class="home">
+			<section class="intro">
+				<div class="center">
+					<h1>
+						I am just a <a href="/about">Beaver</a> making and fixing pipelines occasionally.
+					</h1>
+				</div>
+			</section>
+
+			<section class="game-wrap" aria-label="Interactive Beaver pipeline game">
+				<div class="center">
+					<BeaverPipelineGame />
+				</div>
+			</section>
+
+			<section class="writing" aria-labelledby="writing-heading">
+				<div class="center">
+					<h2 id="writing-heading">Writing</h2>
+					<DotLeaderList
+						headingLevel={3}
+						items={posts.map((post) => ({
+							href: `/blog/${post.id}/`,
+							title: post.data.title,
+							category: post.data.category ?? 'Note',
+							date: String(post.data.pubDate.getUTCFullYear()),
+							dateTime: post.data.pubDate.toISOString(),
+							previewImage: post.data.heroImage,
+						}))}
+					/>
+				</div>
+			</section>
 		</main>
 		<Footer />
 	</body>

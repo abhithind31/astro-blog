@@ -1,0 +1,218 @@
+---
+import { getImage } from 'astro:assets';
+
+export interface DotLeaderItem {
+	href: string;
+	title: string;
+	category: string;
+	date: string;
+	dateTime: string;
+	previewImage?: ImageMetadata;
+}
+
+interface Props {
+	items: DotLeaderItem[];
+	headingLevel?: 2 | 3;
+}
+
+const { items, headingLevel = 3 } = Astro.props;
+const Heading = `h${headingLevel}` as const;
+
+const rows = await Promise.all(
+	items.map(async (item, index) => ({
+		...item,
+		isRepeatedDate: item.date === items[index - 1]?.date,
+		previewSrc: item.previewImage
+			? (await getImage({ src: item.previewImage, width: 640 })).src
+			: undefined,
+	})),
+);
+---
+
+<ul class="dot-leaders">
+	{
+		rows.map((row) => (
+			<li>
+				<a href={row.href}>
+					<Heading>{row.title}</Heading>
+					<span>{row.category}</span>
+					<time class:list={{ 'is-repeated': row.isRepeatedDate }} datetime={row.dateTime}>
+						{row.date}
+					</time>
+				</a>
+				{row.previewSrc && <img src={row.previewSrc} alt="" loading="lazy" />}
+			</li>
+		))
+	}
+</ul>
+
+<script is:inline>
+	(function () {
+		const OFFSET = 16;
+		const canPreview = window.matchMedia('(hover: hover) and (pointer: fine)');
+		let active = null;
+
+		function previewFrom(target) {
+			if (!(target instanceof Element)) return null;
+			const li = target.closest('.dot-leaders li');
+			return li ? li.querySelector(':scope > img') : null;
+		}
+
+		function place(preview, x, y) {
+			const width = preview.offsetWidth;
+			const height = preview.offsetHeight;
+			const left = Math.max(OFFSET, Math.min(x + OFFSET, window.innerWidth - OFFSET - width));
+			const above = y - OFFSET - height;
+			const top =
+				above >= OFFSET ? above : Math.min(y + OFFSET, window.innerHeight - OFFSET - height);
+			preview.style.translate = left + 'px ' + top + 'px';
+		}
+
+		function show(preview) {
+			if (preview === active) return;
+			if (active) active.classList.remove('is-active');
+			if (preview) preview.classList.add('is-active');
+			active = preview;
+		}
+
+		document.addEventListener('pointerover', function (e) {
+			if (!canPreview.matches) return;
+			const preview = previewFrom(e.target);
+			if (preview && preview !== active) {
+				place(preview, e.clientX, e.clientY);
+			}
+			show(preview);
+		});
+
+		document.addEventListener('pointermove', function (e) {
+			if (active) place(active, e.clientX, e.clientY);
+		});
+
+		document.addEventListener('pointerout', function (e) {
+			if (active && !previewFrom(e.relatedTarget)) show(null);
+		});
+	})();
+</script>
+
+<style>
+	.dot-leaders {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		margin-block: calc(var(--space-s) * -1);
+	}
+
+	.dot-leaders a {
+		display: flex;
+		align-items: last baseline;
+		padding-block: var(--space-s);
+		text-decoration: none;
+		color: inherit;
+		transition:
+			color 0.25s ease-out,
+			font-weight 0.25s ease-out,
+			opacity 0.2s ease-out;
+	}
+
+	@media (width < 640px) {
+		.dot-leaders a {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			align-items: baseline;
+			column-gap: var(--space-m);
+		}
+	}
+
+	.dot-leaders:has(:focus-visible) a:not(:focus-visible) {
+		opacity: 0.4;
+	}
+
+	@media (hover: hover) {
+		.dot-leaders:has(a:hover) a:not(:hover) {
+			opacity: 0.4;
+		}
+	}
+
+	.dot-leaders :is(h2, h3) {
+		flex: 1;
+		min-width: 0;
+		margin: 0;
+		font-size: inherit;
+		line-height: var(--line-height-tight);
+		font-weight: inherit;
+		letter-spacing: 0;
+		text-wrap: pretty;
+	}
+
+	@media (width < 640px) {
+		.dot-leaders :is(h2, h3) {
+			grid-row: 2;
+			grid-column: 2;
+			margin-block-start: var(--space-2xs);
+		}
+	}
+
+	@media (width >= 640px) {
+		.dot-leaders :is(h2, h3) {
+			overflow-x: clip;
+			margin-inline-end: var(--space-xs);
+		}
+
+		.dot-leaders :is(h2, h3)::after {
+			content: '';
+			display: inline-block;
+			width: 100vw;
+			margin-inline: var(--space-xs) calc(-100vw - var(--space-xs));
+			border-block-end: 2px dotted var(--gray-a6);
+		}
+	}
+
+	.dot-leaders span,
+	.dot-leaders time {
+		font-size: var(--step--1);
+		line-height: var(--line-height-tight);
+		font-weight: var(--font-weight-normal);
+		font-variant-numeric: tabular-nums;
+		color: var(--gray-11);
+		white-space: nowrap;
+	}
+
+	.dot-leaders time {
+		order: -1;
+	}
+
+	@media (width >= 640px) {
+		.dot-leaders time {
+			padding-inline-end: var(--space-m);
+		}
+	}
+
+	.dot-leaders time.is-repeated {
+		color: transparent;
+	}
+
+	.dot-leaders li > img {
+		display: none;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.dot-leaders li > img {
+			display: block;
+			position: fixed;
+			top: 0;
+			left: 0;
+			z-index: 10;
+			width: min(320px, 40vw);
+			aspect-ratio: 1.91 / 1;
+			object-fit: cover;
+			background-color: var(--gray-3);
+			box-shadow: var(--shadow-m);
+			pointer-events: none;
+			visibility: hidden;
+		}
+
+		.dot-leaders li > img.is-active {
+			visibility: visible;
+		}
+	}
+</style>

@@ -5,52 +5,78 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import { SITE_TITLE } from '../consts';
 
 type Props = CollectionEntry<'blog'>['data'];
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const { title, description, category, pubDate, updatedDate, heroImage } = Astro.props;
 ---
 
+<!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={title} description={description} />
+		<BaseHead title={`${title} — ${SITE_TITLE}`} description={description} image={heroImage} />
 		<style>
-			main {
-				width: calc(100% - 2em);
-				max-width: 100%;
-				margin: 0;
+			article {
+				padding-block: var(--space-xl) var(--space-3xl);
 			}
+
+			.back {
+				display: inline-block;
+				font-size: var(--step--1);
+				color: var(--gray-11);
+				margin-block-end: var(--space-xl);
+			}
+
+			.article-header {
+				margin-block-end: var(--space-xl);
+				max-inline-size: 66ch;
+			}
+
+			.meta {
+				display: flex;
+				flex-wrap: wrap;
+				gap: var(--space-xs) var(--space-m);
+				font-size: var(--step--1);
+				font-variant-numeric: tabular-nums;
+				color: var(--gray-11);
+				margin-block-end: var(--space-s);
+			}
+
+			.article-header h1 {
+				font-size: var(--step-4);
+				line-height: var(--line-height-display);
+				margin-block-end: var(--space-s);
+				text-wrap: balance;
+			}
+
+			.lead {
+				font-size: var(--step-1);
+				line-height: 1.4;
+				color: var(--gray-11);
+			}
+
 			.hero-image {
-				width: 100%;
+				margin-block-end: var(--space-xl);
 			}
+
 			.hero-image img {
 				display: block;
-				margin: 0 auto;
-				border-radius: 12px;
-				box-shadow: var(--box-shadow);
+				width: 100%;
+				height: auto;
+				border-radius: var(--radius-xs);
+				box-shadow: 0 0 0 1px var(--gray-a4);
 			}
-			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
-				margin: auto;
-				padding: 1em;
-				color: rgb(var(--gray-dark));
-			}
-			.title {
-				margin-bottom: 1em;
-				padding: 1em 0;
-				text-align: center;
-				line-height: 1;
-			}
-			.title h1 {
-				margin: 0 0 0.5em 0;
-			}
-			.date {
-				margin-bottom: 0.5em;
-				color: rgb(var(--gray));
-			}
-			.last-updated-on {
-				font-style: italic;
+
+			.article-footer {
+				margin-block-start: var(--space-2xl);
+				padding-block-start: var(--space-l);
+				border-block-start: 1px solid var(--gray-a4);
+				display: flex;
+				justify-content: space-between;
+				gap: var(--space-m);
+				font-size: var(--step--1);
+				color: var(--gray-11);
 			}
 		</style>
 	</head>
@@ -59,23 +85,41 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 		<Header />
 		<main>
 			<article>
-				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
-				</div>
-				<div class="prose">
-					<div class="title">
-						<div class="date">
+				<div class="center">
+					<a href="/blog" class="back">← Writing</a>
+
+					<header class="article-header">
+						<div class="meta">
 							<FormattedDate date={pubDate} />
-							{updatedDate && (
-								<div class="last-updated-on">
-									Last updated on <FormattedDate date={updatedDate} />
-								</div>
-							)}
+							{category && <span>{category}</span>}
+							{
+								updatedDate && (
+									<span>
+										Updated <FormattedDate date={updatedDate} />
+									</span>
+								)
+							}
 						</div>
 						<h1>{title}</h1>
-						<hr />
+						<p class="lead">{description}</p>
+					</header>
+
+					{
+						heroImage && (
+							<div class="hero-image">
+								<Image width={1020} height={510} src={heroImage} alt="" />
+							</div>
+						)
+					}
+
+					<div class="prose">
+						<slot />
 					</div>
-					<slot />
+
+					<footer class="article-footer">
+						<a href="/blog">← Back to Writing</a>
+						<a href="/">Home</a>
+					</footer>
 				</div>
 			</article>
 		</main>

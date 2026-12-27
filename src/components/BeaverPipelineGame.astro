@@ -1,0 +1,124 @@
+---
+// Interactive 3D Three.js diorama: borderless matte Beaver & Pipeline toy
+// Floats directly on the open Sand Day/Night canvas with whisper-quiet text controls.
+---
+
+<div class="diorama-root" data-beaver-diorama>
+	<div class="canvas-wrap" data-canvas-wrap role="img" aria-label="Interactive 3D beaver and data pipeline puzzle. Click pipes to rotate them and connect the left intake to the right collector."></div>
+
+	<div class="controls-bar">
+		<span class="status-text" data-status aria-live="polite">lvl 01 · 0 fixed</span>
+		<div class="ctrl-links">
+			<button type="button" class="ctrl-btn" data-hint>Hint</button>
+			<button type="button" class="ctrl-btn" data-new>New</button>
+			<button type="button" class="ctrl-btn" data-sound>Sound</button>
+			<button type="button" class="ctrl-btn ctrl-next" data-next hidden>Next →</button>
+		</div>
+	</div>
+</div>
+
+<script>
+	import { initBeaverDiorama } from '../scripts/beaverDiorama';
+
+	document.querySelectorAll<HTMLElement>('[data-beaver-diorama]').forEach((root) => {
+		initBeaverDiorama(root);
+	});
+</script>
+
+<style>
+	.diorama-root {
+		width: 100%;
+		max-inline-size: 820px;
+		margin-inline: auto;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-xs);
+		user-select: none;
+	}
+
+	.canvas-wrap {
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		min-height: 260px;
+		max-height: 440px;
+		position: relative;
+	}
+
+	.controls-bar {
+		width: 100%;
+		max-inline-size: 640px;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-xs) var(--space-m);
+		padding-block-start: var(--space-xs);
+		border-block-start: 1px solid var(--gray-a4);
+		font-family: var(--font-mono);
+		font-size: 0.78rem;
+		color: var(--gray-11);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.status-text {
+		flex: 1;
+		min-width: 180px;
+		color: var(--gray-11);
+	}
+
+	.ctrl-links {
+		display: flex;
+		align-items: center;
+		gap: var(--space-m);
+	}
+
+	.ctrl-btn {
+		font-family: inherit;
+		font-size: inherit;
+		color: var(--gray-11);
+		background: none;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+		text-decoration: underline;
+		text-decoration-color: var(--gray-a5);
+		text-underline-offset: 0.2em;
+		text-decoration-thickness: 0.08em;
+		transition:
+			color 0.15s ease,
+			text-decoration-color 0.15s ease,
+			font-weight 0.15s ease;
+	}
+
+	.ctrl-btn:hover {
+		color: var(--gray-12);
+		text-decoration-color: var(--gray-12);
+		font-weight: 600;
+	}
+
+	.ctrl-btn:focus-visible {
+		outline: var(--gray-12) solid 2px;
+		outline-offset: 3px;
+	}
+
+	.ctrl-next {
+		color: var(--gray-12);
+		font-weight: 600;
+		text-decoration-color: var(--gray-12);
+	}
+
+	.ctrl-next[hidden] {
+		display: none;
+	}
+
+	@media (max-width: 560px) {
+		.canvas-wrap {
+			aspect-ratio: 4 / 3;
+			min-height: 240px;
+		}
+		.controls-bar {
+			font-size: 0.72rem;
+		}
+	}
+</style>
