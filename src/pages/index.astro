@@ -5,7 +5,9 @@ import BeaverPipelineGame from '../components/BeaverPipelineGame.astro';
 import DotLeaderList from '../components/DotLeaderList.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { SITE_DESCRIPTION, SITE_HERO_SENTENCE, SITE_TITLE } from '../consts';
+
+const [heroBefore, heroAfter] = SITE_HERO_SENTENCE.split('Beaver');
 
 const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
@@ -83,7 +85,13 @@ const posts = (await getCollection('blog')).sort(
 			<section class="intro">
 				<div class="center">
 					<h1>
-						I am just a <a href="/about">Beaver</a> making and fixing pipelines occasionally.
+						{heroAfter !== undefined ? (
+							<>
+								{heroBefore}<a href="/about">Beaver</a>{heroAfter}
+							</>
+						) : (
+							SITE_HERO_SENTENCE
+						)}
 					</h1>
 				</div>
 			</section>
