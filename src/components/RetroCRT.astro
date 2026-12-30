@@ -1,0 +1,119 @@
+---
+// Borderless 3D matte CRT monitor desk scene for "Jezza, Hamster and Captain Slow"
+// Click the monitor (or the quiet text links below) to cycle Zapak, uTorrent, and VLC.
+---
+
+<figure class="crt-figure" data-retro-crt>
+	<div
+		class="crt-wrap"
+		data-crt-wrap
+		role="img"
+		aria-label="Interactive 3D 2012 cyber cafe CRT monitor. Click to cycle between Zapak.com, uTorrent downloading Top Gear, and grainy VLC Media Player."
+	></div>
+	<figcaption class="crt-bar">
+		<span class="crt-caption" data-crt-caption aria-live="polite">
+			utorrent - 700 MB on "broadband" (28-44 kB/s)
+		</span>
+		<div class="crt-controls" role="group" aria-label="CRT screen mode">
+			<button type="button" class="crt-btn" data-crt-mode="zapak" aria-pressed="false">
+				Zapak
+			</button>
+			<button type="button" class="crt-btn is-active" data-crt-mode="torrent" aria-pressed="true">
+				uTorrent
+			</button>
+			<button type="button" class="crt-btn" data-crt-mode="vlc" aria-pressed="false">
+				VLC
+			</button>
+		</div>
+	</figcaption>
+</figure>
+
+<script>
+	import { initRetroCRT } from '../scripts/retroCRT';
+
+	document.querySelectorAll<HTMLElement>('[data-retro-crt]').forEach((root) => {
+		initRetroCRT(root);
+	});
+</script>
+
+<style>
+	.crt-figure {
+		margin-inline: 0;
+		margin-block: var(--space-l);
+		width: 100%;
+		user-select: none;
+	}
+
+	.crt-wrap {
+		width: 100%;
+		aspect-ratio: 16 / 9;
+		min-height: 240px;
+		max-height: 360px;
+		position: relative;
+	}
+
+	.crt-bar {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-xs) var(--space-m);
+		padding-block-start: var(--space-xs);
+		border-block-start: 1px solid var(--gray-a4);
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		color: var(--gray-11);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.crt-caption {
+		flex: 1;
+		min-width: 180px;
+	}
+
+	.crt-controls {
+		display: flex;
+		align-items: center;
+		gap: var(--space-m);
+	}
+
+	.crt-btn {
+		font-family: inherit;
+		font-size: inherit;
+		color: var(--gray-11);
+		background: none;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+		text-decoration: underline;
+		text-decoration-color: var(--gray-a5);
+		text-underline-offset: 0.2em;
+		text-decoration-thickness: 0.08em;
+		transition:
+			color 0.15s ease,
+			text-decoration-color 0.15s ease,
+			font-weight 0.15s ease;
+	}
+
+	.crt-btn:hover,
+	.crt-btn.is-active {
+		color: var(--gray-12);
+		text-decoration-color: var(--gray-12);
+		font-weight: 600;
+	}
+
+	.crt-btn:focus-visible {
+		outline: var(--gray-12) solid 2px;
+		outline-offset: 3px;
+	}
+
+	@media (max-width: 520px) {
+		.crt-wrap {
+			aspect-ratio: 4 / 3;
+			min-height: 220px;
+		}
+		.crt-bar {
+			font-size: 0.7rem;
+		}
+	}
+</style>
