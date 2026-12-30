@@ -113,7 +113,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 							category: post.data.category ?? 'Note',
 							date: String(post.data.pubDate.getUTCFullYear()),
 							dateTime: post.data.pubDate.toISOString(),
-							previewImage: post.data.heroImage,
+							previewImage: post.data.previewImage ?? post.data.heroImage,
 						}))}
 					/>
 				</div>

@@ -202,9 +202,12 @@ const rows = await Promise.all(
 			top: 0;
 			left: 0;
 			z-index: 10;
-			width: min(320px, 40vw);
-			aspect-ratio: 1.91 / 1;
-			object-fit: cover;
+			max-width: min(280px, 38vw);
+			max-height: 240px;
+			width: auto;
+			height: auto;
+			object-fit: contain;
+			border-radius: 4px;
 			background-color: var(--gray-3);
 			box-shadow: var(--shadow-m);
 			pointer-events: none;
