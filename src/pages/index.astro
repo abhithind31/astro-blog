@@ -9,7 +9,7 @@ import { SITE_DESCRIPTION, SITE_HERO_SENTENCE, SITE_TITLE } from '../consts';
 
 const [heroBefore, heroAfter] = SITE_HERO_SENTENCE.split('Beaver');
 
-const posts = (await getCollection('blog')).sort(
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 ---

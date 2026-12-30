@@ -11,6 +11,7 @@ const blog = defineCollection({
 			title: z.string(),
 			description: z.string(),
 			category: z.string().optional().default('Note'),
+			draft: z.boolean().optional().default(false),
 			// Transform string to Date object
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
