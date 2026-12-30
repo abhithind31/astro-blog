@@ -50,6 +50,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
 						items={posts.map((post) => ({
 							href: `/blog/${post.id}/`,
 							title: post.data.title,
+							description: post.data.description,
 							category: post.data.category ?? 'Note',
 							date: String(post.data.pubDate.getUTCFullYear()),
 							dateTime: post.data.pubDate.toISOString(),

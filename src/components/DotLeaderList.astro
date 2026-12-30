@@ -4,6 +4,7 @@ import { getImage } from 'astro:assets';
 export interface DotLeaderItem {
 	href: string;
 	title: string;
+	description?: string;
 	category: string;
 	date: string;
 	dateTime: string;
@@ -23,7 +24,7 @@ const rows = await Promise.all(
 		...item,
 		isRepeatedDate: item.date === items[index - 1]?.date,
 		previewSrc: item.previewImage
-			? (await getImage({ src: item.previewImage, width: 640 })).src
+			? (await getImage({ src: item.previewImage, width: 520 })).src
 			: undefined,
 	})),
 );
@@ -40,7 +41,22 @@ const rows = await Promise.all(
 						{row.date}
 					</time>
 				</a>
-				{row.previewSrc && <img src={row.previewSrc} alt="" loading="lazy" />}
+				{(row.previewSrc || row.description) && (
+					<div class="preview-card" aria-hidden="true">
+						{row.previewSrc && (
+							<div class="preview-media">
+								<img src={row.previewSrc} alt="" loading="lazy" />
+							</div>
+						)}
+						<div class="preview-body">
+							<div class="preview-meta">
+								<span>{row.category}</span>
+								<span>{row.date}</span>
+							</div>
+							{row.description && <p class="preview-desc">{row.description}</p>}
+						</div>
+					</div>
+				)}
 			</li>
 		))
 	}
@@ -48,40 +64,51 @@ const rows = await Promise.all(
 
 <script is:inline>
 	(function () {
-		const OFFSET = 16;
+		const OFFSET_X = 20;
+		const OFFSET_Y = 18;
 		const canPreview = window.matchMedia('(hover: hover) and (pointer: fine)');
 		let active = null;
 
 		function previewFrom(target) {
 			if (!(target instanceof Element)) return null;
 			const li = target.closest('.dot-leaders li');
-			return li ? li.querySelector(':scope > img') : null;
+			return li ? li.querySelector(':scope > .preview-card') : null;
 		}
 
-		function place(preview, x, y) {
-			const width = preview.offsetWidth;
-			const height = preview.offsetHeight;
-			const left = Math.max(OFFSET, Math.min(x + OFFSET, window.innerWidth - OFFSET - width));
-			const above = y - OFFSET - height;
-			const top =
-				above >= OFFSET ? above : Math.min(y + OFFSET, window.innerHeight - OFFSET - height);
-			preview.style.translate = left + 'px ' + top + 'px';
+		function place(card, x, y) {
+			const width = card.offsetWidth || 256;
+			const height = card.offsetHeight || 190;
+			const pad = 16;
+
+			// Keep horizontally inside viewport
+			let left = x + OFFSET_X;
+			if (left + width > window.innerWidth - pad) {
+				left = Math.max(pad, x - OFFSET_X - width);
+			}
+
+			// Prefer placing cleanly below the cursor so the diorama bar above stays visible
+			let top = y + OFFSET_Y;
+			if (top + height > window.innerHeight - pad) {
+				top = Math.max(pad, y - OFFSET_Y - height);
+			}
+
+			card.style.translate = left + 'px ' + top + 'px';
 		}
 
-		function show(preview) {
-			if (preview === active) return;
+		function show(card) {
+			if (card === active) return;
 			if (active) active.classList.remove('is-active');
-			if (preview) preview.classList.add('is-active');
-			active = preview;
+			if (card) card.classList.add('is-active');
+			active = card;
 		}
 
 		document.addEventListener('pointerover', function (e) {
 			if (!canPreview.matches) return;
-			const preview = previewFrom(e.target);
-			if (preview && preview !== active) {
-				place(preview, e.clientX, e.clientY);
+			const card = previewFrom(e.target);
+			if (card && card !== active) {
+				place(card, e.clientX, e.clientY);
 			}
-			show(preview);
+			show(card);
 		});
 
 		document.addEventListener('pointermove', function (e) {
@@ -167,8 +194,8 @@ const rows = await Promise.all(
 		}
 	}
 
-	.dot-leaders span,
-	.dot-leaders time {
+	.dot-leaders a > span,
+	.dot-leaders a > time {
 		font-size: var(--step--1);
 		line-height: var(--line-height-tight);
 		font-weight: var(--font-weight-normal);
@@ -177,45 +204,110 @@ const rows = await Promise.all(
 		white-space: nowrap;
 	}
 
-	.dot-leaders time {
+	.dot-leaders a > time {
 		order: -1;
 	}
 
 	@media (width >= 640px) {
-		.dot-leaders time {
+		.dot-leaders a > time {
 			padding-inline-end: var(--space-m);
 		}
 	}
 
-	.dot-leaders time.is-repeated {
+	.dot-leaders a > time.is-repeated {
 		color: transparent;
 	}
 
-	.dot-leaders li > img {
+	/* Styled editorial contact-sheet preview card */
+	.preview-card {
 		display: none;
 	}
 
 	@media (hover: hover) and (pointer: fine) {
-		.dot-leaders li > img {
-			display: block;
+		.preview-card {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			gap: 11px;
 			position: fixed;
 			top: 0;
 			left: 0;
-			z-index: 10;
-			max-width: min(280px, 38vw);
-			max-height: 240px;
-			width: auto;
-			height: auto;
-			object-fit: contain;
-			border-radius: 4px;
+			z-index: 30;
+			width: 318px;
+			padding: 8px;
+			border-radius: 10px;
 			background-color: var(--gray-3);
-			box-shadow: var(--shadow-m);
+			border: 1px solid var(--gray-a6);
+			box-shadow:
+				0 1px 2px rgba(0, 0, 0, 0.14),
+				0 14px 32px -10px rgba(0, 0, 0, 0.36);
 			pointer-events: none;
+			opacity: 0;
+			transform: scale(0.95) rotate(-0.8deg);
+			transform-origin: top left;
+			transition:
+				opacity 0.16s ease,
+				transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 			visibility: hidden;
 		}
 
-		.dot-leaders li > img.is-active {
+		.preview-card.is-active {
 			visibility: visible;
+			opacity: 1;
+			transform: scale(1) rotate(-0.5deg);
+		}
+
+		.preview-media {
+			flex-shrink: 0;
+			width: 88px;
+			height: 88px;
+			overflow: hidden;
+			border-radius: 6px;
+			border: 1px solid var(--gray-a4);
+			background-color: var(--gray-2);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.preview-media img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			display: block;
+		}
+
+		.preview-body {
+			flex: 1;
+			min-width: 0;
+			padding: 2px 2px 2px 0;
+			display: flex;
+			flex-direction: column;
+			gap: 5px;
+		}
+
+		.preview-meta {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 8px;
+			font-family: var(--font-mono);
+			font-size: 0.65rem;
+			letter-spacing: 0.05em;
+			text-transform: uppercase;
+			color: var(--gray-11);
+			font-variant-numeric: tabular-nums;
+		}
+
+		.preview-desc {
+			margin: 0;
+			font-size: 0.78rem;
+			line-height: 1.42;
+			color: var(--gray-12);
+			display: -webkit-box;
+			-webkit-line-clamp: 3;
+			-webkit-box-orient: vertical;
+			overflow: hidden;
 		}
 	}
 </style>
